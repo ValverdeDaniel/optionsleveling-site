@@ -202,7 +202,8 @@
   color: var(--color-text-primary);
 }
 
-.nav-menu a.btn-primary {
+.nav-menu a.btn-primary,
+.nav-menu.is-open a.btn-primary {
   color: #ffffff;
 }
 
