@@ -202,6 +202,10 @@
   color: var(--color-text-primary);
 }
 
+.nav-menu a.btn-primary {
+  color: #ffffff;
+}
+
 .nav-toggle {
   display: flex;
   flex-direction: column;
