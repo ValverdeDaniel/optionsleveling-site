@@ -171,18 +171,16 @@
 }
 
 .nav-logo {
-  font-size: var(--text-xl);
-  font-weight: 700;
-  color: var(--color-text-primary);
+  display: inline-flex;
+  align-items: center;
   text-decoration: none;
+  line-height: 0;
 }
 
-.nav-logo:hover {
-  color: var(--color-text-primary);
-}
-
-.nav-logo span {
-  color: var(--color-accent-primary);
+.nav-logo-img {
+  height: 36px;
+  width: auto;
+  display: block;
 }
 
 .nav-menu {

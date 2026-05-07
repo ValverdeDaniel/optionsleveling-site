@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- OptionsLeveling — simplified favicon (square, 4x4 heatmap)
+     Optimized for 16px rendering: fewer cells, each one visible at pixel level.
+     Drops the L extension since it's unreadable at that size anyway. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <!-- 4x4 grid of circles, cell pitch 7, radius 3. Total: 25px wide/tall. Padding 3.5 each side. -->
+  <g transform="translate(3.5, 3.5)">
+    <!-- Row 0 -->
+    <circle cx="3" cy="3" r="3" fill="#7F1D1D"/>
+    <circle cx="10" cy="3" r="3" fill="#DC2626"/>
+    <circle cx="17" cy="3" r="3" fill="#6EE7B7"/>
+    <circle cx="24" cy="3" r="3" fill="#10B981"/>
+    <!-- Row 1 -->
+    <circle cx="3" cy="10" r="3" fill="#B91C1C"/>
+    <circle cx="10" cy="10" r="3" fill="#FCA5A5"/>
+    <circle cx="17" cy="10" r="3" fill="#10B981"/>
+    <circle cx="24" cy="10" r="3" fill="#059669"/>
+    <!-- Row 2 -->
+    <circle cx="3" cy="17" r="3" fill="#DC2626"/>
+    <circle cx="10" cy="17" r="3" fill="#FCA5A5"/>
+    <circle cx="17" cy="17" r="3" fill="#10B981"/>
+    <circle cx="24" cy="17" r="3" fill="#047857"/>
+    <!-- Row 3 -->
+    <circle cx="3" cy="24" r="3" fill="#FCA5A5"/>
+    <circle cx="10" cy="24" r="3" fill="#6EE7B7"/>
+    <circle cx="17" cy="24" r="3" fill="#059669"/>
+    <circle cx="24" cy="24" r="3" fill="#064E3B"/>
+  </g>
+</svg>
