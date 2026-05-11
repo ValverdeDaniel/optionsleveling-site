@@ -70,8 +70,10 @@ function capitalize(s) {
  * @param {HTMLElement} container
  * @param {Array<Object>} rows - screener-keyed rows (already filtered)
  * @param {number[]} scenarios - underlying %-change columns
+ * @param {number|null} daysToExit - fixed days override (null = use row's own)
+ * @param {number|null} daysToExitPercent - 0–1 fraction of row's DTE (null = ignore)
  */
-export function renderHeatmapTable(container, rows, scenarios = DEFAULT_SCENARIOS) {
+export function renderHeatmapTable(container, rows, scenarios = DEFAULT_SCENARIOS, daysToExit = null, daysToExitPercent = null) {
   container.innerHTML = '';
 
   if (!rows || rows.length === 0) {
@@ -150,7 +152,7 @@ export function renderHeatmapTable(container, rows, scenarios = DEFAULT_SCENARIO
     });
 
     // Compute the per-row heatmap once (vs once per cell).
-    const heatmap = computeHeatmapRow(row, null, scenarios);
+    const heatmap = computeHeatmapRow(row, daysToExit, scenarios, daysToExitPercent);
 
     scenarios.forEach((pct) => {
       const cell = heatmap[pct];

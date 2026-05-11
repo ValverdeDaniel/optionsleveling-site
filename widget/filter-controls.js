@@ -68,10 +68,14 @@ export function applyFilters(rows, state) {
 export function attachFilterControls({ containerEl, rows, onFiltersChange }) {
   let currentRows = Array.isArray(rows) ? rows : [];
   let state = { tickers: [], strikes: [], expirations: [] };
-  let activePanel = null;   // currently-open dropdown panel element
+  const dropdowns = [];
 
   containerEl.innerHTML = '';
   containerEl.classList.add('ol-filter-bar');
+
+  function closeAllExcept(except) {
+    dropdowns.forEach((d) => { if (d !== except) d.close(); });
+  }
 
   const tickerDropdown = buildDropdown({
     label: 'Filter by Ticker',
@@ -82,7 +86,7 @@ export function attachFilterControls({ containerEl, rows, onFiltersChange }) {
       state = { ...state, tickers: next };
       emit();
     },
-    onOpen: closeOthers,
+    onOpen: () => closeAllExcept(tickerDropdown),
   });
 
   const strikeDropdown = buildDropdown({
@@ -95,7 +99,7 @@ export function attachFilterControls({ containerEl, rows, onFiltersChange }) {
       state = { ...state, strikes: next };
       emit();
     },
-    onOpen: closeOthers,
+    onOpen: () => closeAllExcept(strikeDropdown),
   });
 
   const expirationDropdown = buildDropdown({
@@ -107,31 +111,23 @@ export function attachFilterControls({ containerEl, rows, onFiltersChange }) {
       state = { ...state, expirations: next };
       emit();
     },
-    onOpen: closeOthers,
+    onOpen: () => closeAllExcept(expirationDropdown),
   });
+
+  dropdowns.push(tickerDropdown, strikeDropdown, expirationDropdown);
 
   containerEl.appendChild(tickerDropdown.el);
   containerEl.appendChild(strikeDropdown.el);
   containerEl.appendChild(expirationDropdown.el);
 
-  // Single document-level listener so clicks outside any open panel close it.
-  // Check the entire .ol-filter that owns the active panel (control + panel)
-  // — clicks on the sibling control button must NOT close the panel they just
-  // opened, even though the button is outside the panel itself.
-  document.addEventListener('mousedown', (ev) => {
-    if (!activePanel) return;
-    const filterRoot = activePanel.parentElement;
-    if (!filterRoot || !filterRoot.contains(ev.target)) {
-      activePanel.dispatchEvent(new CustomEvent('ol-close'));
+  // Outside-click closes any open panel. Bubble-phase click means each
+  // dropdown's own click handler runs first; this handler then checks whether
+  // the click landed inside any .ol-filter and closes everything if not.
+  document.addEventListener('click', (ev) => {
+    if (!ev.target.closest('.ol-filter')) {
+      dropdowns.forEach((d) => d.close());
     }
   });
-
-  function closeOthers(exceptPanel) {
-    if (activePanel && activePanel !== exceptPanel) {
-      activePanel.dispatchEvent(new CustomEvent('ol-close'));
-    }
-    activePanel = exceptPanel || null;
-  }
 
   function emit() {
     // Re-render each dropdown's selection chips and option checkboxes.
@@ -202,9 +198,9 @@ function buildDropdown({ label, placeholder, getOptions, getSelection, setSelect
         const chip = document.createElement('span');
         chip.className = 'ol-filter-chip';
         chip.innerHTML = `<span>${escapeHtml(value)}</span><button type="button" class="ol-filter-chip-x" aria-label="Remove">×</button>`;
-        chip.querySelector('.ol-filter-chip-x').addEventListener('mousedown', (ev) => {
+        chip.querySelector('.ol-filter-chip-x').addEventListener('click', (ev) => {
+          // Don't bubble to the parent control button — that would re-toggle the panel.
           ev.stopPropagation();
-          ev.preventDefault();
           setSelection(selection.filter((v) => v !== value));
         });
         control.appendChild(chip);
@@ -228,16 +224,14 @@ function buildDropdown({ label, placeholder, getOptions, getSelection, setSelect
     selectAll.type = 'button';
     selectAll.className = 'ol-filter-action';
     selectAll.textContent = 'Select all';
-    selectAll.addEventListener('mousedown', (ev) => {
-      ev.preventDefault();
+    selectAll.addEventListener('click', () => {
       setSelection(options.slice());
     });
     const clear = document.createElement('button');
     clear.type = 'button';
     clear.className = 'ol-filter-action';
     clear.textContent = 'Clear';
-    clear.addEventListener('mousedown', (ev) => {
-      ev.preventDefault();
+    clear.addEventListener('click', () => {
       setSelection([]);
     });
     actions.appendChild(selectAll);
@@ -276,7 +270,7 @@ function buildDropdown({ label, placeholder, getOptions, getSelection, setSelect
     control.setAttribute('aria-expanded', 'true');
     root.classList.add('ol-filter-open');
     renderPanel();
-    onOpen?.(panel);
+    onOpen?.();
   }
 
   function close() {
@@ -285,20 +279,13 @@ function buildDropdown({ label, placeholder, getOptions, getSelection, setSelect
     root.classList.remove('ol-filter-open');
   }
 
-  control.addEventListener('mousedown', (ev) => {
-    // Only toggle when the click is on the control itself, not on a chip's × button.
+  control.addEventListener('click', (ev) => {
+    // Chip × removal handles itself and stops propagation; this guard is for
+    // the rare case where the click lands on the × icon directly.
     if (ev.target.classList.contains('ol-filter-chip-x')) return;
-    ev.preventDefault();
-    // Stop the event from reaching the document-level outside-click handler
-    // installed in attachFilterControls — otherwise the same mousedown that
-    // just opened this panel would immediately close it (button is a sibling
-    // of the panel, not inside it).
-    ev.stopPropagation();
     if (panel.hidden) open();
     else close();
   });
-
-  panel.addEventListener('ol-close', close);
 
   renderControl();
 
@@ -308,6 +295,8 @@ function buildDropdown({ label, placeholder, getOptions, getSelection, setSelect
       renderControl();
       if (!panel.hidden) renderPanel();
     },
+    close,
+    isOpen() { return !panel.hidden; },
   };
 }
 

@@ -6,9 +6,7 @@
  * marketing-site demo heatmap stays bit-identical to the in-app screener.
  */
 
-// TEMPORARY: pointed at local Django for testing. REVERT before committing!
-// const API_URL = 'https://api.optionsleveling.com/api/public/demo-elasticity/';
-const API_URL = 'http://localhost:8000/api/public/demo-elasticity/';
+const API_URL = 'https://api.optionsleveling.com/api/public/demo-elasticity/';
 const SNAPSHOT_URL = 'data/elasticity-snapshot.json';
 
 /**

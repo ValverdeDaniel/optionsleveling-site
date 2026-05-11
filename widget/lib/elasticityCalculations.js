@@ -18,10 +18,16 @@ import {
 const RISK_FREE_RATE = 0.05;
 
 /**
- * Default scenarios for the marketing widget. The full set in the in-app
- * screener is larger; this trimmed set keeps the demo table readable.
+ * The full superset of scenarios the user can multi-select in the settings
+ * panel. Mirrors stocktimus_app/frontend/src/utils/elasticityCalculations.js.
  */
-export const DEFAULT_SCENARIOS = [-20, -10, 0, 10, 20, 50];
+export const ALL_SCENARIOS = [-50, -35, -20, -10, -5, 0, 5, 10, 15, 20, 35, 50, 100, 200, 1000];
+
+/**
+ * Default selected scenarios — the subset that's checked on first render and
+ * what Reset restores to. Matches the in-app default.
+ */
+export const DEFAULT_SCENARIOS = [-20, -10, -5, 5, 10, 15, 20, 35, 50, 100, 200];
 
 /**
  * Compute heatmap data for a single contract row across all given scenarios.
