@@ -2,20 +2,18 @@
  * Heatmap table renderer.
  *
  * Builds a single <table> from a list of screener-style rows. The first
- * 6 columns are sticky on horizontal scroll (mirrors the in-app screener):
- *   Ticker · Position · Type · Strike · Expiration · Current Prem
+ * 5 columns are sticky on horizontal scroll:
+ *   Ticker · Position (Buy Call / Sell Put) · Strike · Expiration · Current Prem
  *
  * Then 4 non-sticky context columns:
  *   Strike Position · Underlying · IV · Days to Exit
  *
  * Then N scenario columns (heatmap-colored).
- *
- * All class names mirror the screener's `.table-*` patterns so the visual
- * styling can stay close.
  */
 
 import {
   computeHeatmapRow,
+  computeEffectiveDaysToExit,
   getHeatmapCellColor,
   formatPremiumGain,
   formatScenarioLabel,
@@ -24,19 +22,30 @@ import {
 
 const STICKY_COLS = [
   { label: 'Ticker',       key: 'Ticker',          stickyIndex: 1 },
-  { label: 'Position',     key: 'Position Type',   stickyIndex: 2, format: capitalize },
-  { label: 'Type',         key: 'Option Type',     stickyIndex: 3, format: capitalize },
-  { label: 'Strike',       key: 'Strike',          stickyIndex: 4, format: formatStrike },
-  { label: 'Expiration',   key: 'Expiration',      stickyIndex: 5 },
-  { label: 'Current Prem', key: 'Current Premium', stickyIndex: 6, format: formatCurrency },
+  {
+    label: 'Position',
+    stickyIndex: 2,
+    compose: (row) => {
+      const pos = capitalize(row['Position Type']);
+      const type = capitalize(row['Option Type']);
+      if (!pos && !type) return '--';
+      return [pos, type].filter(Boolean).join(' ');
+    },
+  },
+  { label: 'Strike',       key: 'Strike',          stickyIndex: 3, format: formatStrike },
+  { label: 'Expiration',   key: 'Expiration',      stickyIndex: 4 },
+  { label: 'Current Prem', key: 'Current Premium', stickyIndex: 5, format: formatCurrency },
 ];
 
+// "Days to Exit" is appended at render time because it depends on slider state,
+// not on row data — see the row loop below.
 const CONTEXT_COLS = [
   { label: 'Strike\nPosition', key: 'Strike Offset Label' },
   { label: 'Underlying',       key: 'Underlying Price',     format: formatCurrency },
   { label: 'IV',               key: 'Implied Volatility',   format: formatIV },
-  { label: 'Days to\nExit',    key: 'Days Until Expiration' },
 ];
+
+const DAYS_TO_EXIT_LABEL = 'Days to\nExit';
 
 function formatStrike(v) {
   const n = Number(v);
@@ -114,6 +123,12 @@ export function renderHeatmapTable(container, rows, scenarios = DEFAULT_SCENARIO
     headRow.appendChild(th);
   });
 
+  // Days to Exit (computed from slider state, not row data)
+  const daysHeaderTh = document.createElement('th');
+  daysHeaderTh.className = 'ol-th';
+  daysHeaderTh.innerHTML = escapeHtml(DAYS_TO_EXIT_LABEL).replace(/\n/g, '<br>');
+  headRow.appendChild(daysHeaderTh);
+
   scenarios.forEach((pct) => {
     const th = document.createElement('th');
     th.textContent = formatScenarioLabel(pct);
@@ -137,8 +152,12 @@ export function renderHeatmapTable(container, rows, scenarios = DEFAULT_SCENARIO
 
     STICKY_COLS.forEach((col) => {
       const td = document.createElement('td');
-      const raw = row[col.key];
-      td.textContent = col.format ? col.format(raw) : String(raw ?? '--');
+      if (col.compose) {
+        td.textContent = col.compose(row);
+      } else {
+        const raw = row[col.key];
+        td.textContent = col.format ? col.format(raw) : String(raw ?? '--');
+      }
       td.className = `ol-td ol-td-sticky ol-td-sticky-${col.stickyIndex}`;
       tr.appendChild(td);
     });
@@ -150,6 +169,16 @@ export function renderHeatmapTable(container, rows, scenarios = DEFAULT_SCENARIO
       td.className = 'ol-td ol-td-context';
       tr.appendChild(td);
     });
+
+    // Days to Exit — derived from slider state, not from the row.
+    const daysUntilExp = parseFloat(row['Days Until Expiration']);
+    const effectiveDays = Number.isFinite(daysUntilExp)
+      ? computeEffectiveDaysToExit(daysUntilExp, daysToExit, daysToExitPercent, parseFloat(row['Days to Gain']))
+      : null;
+    const daysTd = document.createElement('td');
+    daysTd.className = 'ol-td ol-td-context';
+    daysTd.textContent = effectiveDays == null ? '--' : String(effectiveDays);
+    tr.appendChild(daysTd);
 
     // Compute the per-row heatmap once (vs once per cell).
     const heatmap = computeHeatmapRow(row, daysToExit, scenarios, daysToExitPercent);

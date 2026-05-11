@@ -480,13 +480,13 @@
 
 .ol-th-sticky { z-index: 4; }
 
+/* 5 sticky cols: Ticker · Position (Buy Call) · Strike · Expiration · Current Prem */
 .ol-th-sticky-1, .ol-td-sticky-1 { left: 0;     min-width: 65px;  max-width: 65px; }
-.ol-th-sticky-2, .ol-td-sticky-2 { left: 65px;  min-width: 70px;  max-width: 70px; }
-.ol-th-sticky-3, .ol-td-sticky-3 { left: 135px; min-width: 60px;  max-width: 60px; }
-.ol-th-sticky-4, .ol-td-sticky-4 { left: 195px; min-width: 110px; max-width: 110px; }
-.ol-th-sticky-5, .ol-td-sticky-5 { left: 305px; min-width: 110px; max-width: 110px; }
-.ol-th-sticky-6, .ol-td-sticky-6 {
-  left: 415px;
+.ol-th-sticky-2, .ol-td-sticky-2 { left: 65px;  min-width: 90px;  max-width: 90px; }
+.ol-th-sticky-3, .ol-td-sticky-3 { left: 155px; min-width: 75px;  max-width: 75px; }
+.ol-th-sticky-4, .ol-td-sticky-4 { left: 230px; min-width: 110px; max-width: 110px; }
+.ol-th-sticky-5, .ol-td-sticky-5 {
+  left: 340px;
   min-width: 90px;
   max-width: 90px;
   border-right: 1px solid var(--ol-border);

@@ -25,9 +25,27 @@ export const ALL_SCENARIOS = [-50, -35, -20, -10, -5, 0, 5, 10, 15, 20, 35, 50, 
 
 /**
  * Default selected scenarios — the subset that's checked on first render and
- * what Reset restores to. Matches the in-app default.
+ * what Reset restores to. Marketing demo defaults to a tighter set than the
+ * in-app screener so the heatmap fits on screen without horizontal scrolling.
  */
-export const DEFAULT_SCENARIOS = [-20, -10, -5, 5, 10, 15, 20, 35, 50, 100, 200];
+export const DEFAULT_SCENARIOS = [-10, 10, 20, 50];
+
+/**
+ * Resolve the effective days-to-exit for a row given the slider state.
+ * Pure helper so the table renderer and the Black-Scholes engine agree on
+ * the same number — otherwise the visible column and the cell math drift.
+ *
+ * Precedence: percent slider → fixed days → row's own Days to Gain → 35% of DTE.
+ */
+export function computeEffectiveDaysToExit(daysUntilExp, daysToExit, daysToExitPercent, fallbackDaysToGain = null) {
+  if (daysToExitPercent !== null && daysToExitPercent !== undefined) {
+    return Math.max(1, Math.round(daysUntilExp * daysToExitPercent));
+  }
+  if (daysToExit !== null && daysToExit !== undefined) {
+    return daysToExit;
+  }
+  return fallbackDaysToGain || Math.max(1, Math.round(daysUntilExp * 0.35));
+}
 
 /**
  * Compute heatmap data for a single contract row across all given scenarios.
@@ -62,14 +80,12 @@ export function computeHeatmapRow(row, daysToExit, scenarios, daysToExitPercent 
     return {};
   }
 
-  let effectiveDaysToExit;
-  if (daysToExitPercent !== null && daysToExitPercent !== undefined) {
-    effectiveDaysToExit = Math.max(1, Math.round(daysUntilExp * daysToExitPercent));
-  } else if (daysToExit !== null && daysToExit !== undefined) {
-    effectiveDaysToExit = daysToExit;
-  } else {
-    effectiveDaysToExit = parseFloat(row['Days to Gain']) || Math.max(1, Math.round(daysUntilExp * 0.35));
-  }
+  const effectiveDaysToExit = computeEffectiveDaysToExit(
+    daysUntilExp,
+    daysToExit,
+    daysToExitPercent,
+    parseFloat(row['Days to Gain'])
+  );
 
   const timeToTarget = Math.max((daysUntilExp - effectiveDaysToExit) / 365, 0.0001);
   const result = {};

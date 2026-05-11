@@ -1,11 +1,10 @@
 /**
  * Heatmap Settings panel for the elasticity demo widget.
  *
- * Vanilla-JS port of stocktimus_app/frontend/src/components/Screener/HeatmapSettingsPanel.js
- * — the marketing demo stays bit-identical to the in-app version. Three
- * Days-to-Exit modes (per-contract / fixed / percent) and a 15-button scenario
- * multi-selector. State is owned by this module; the orchestrator subscribes
- * via onChange and re-renders the table.
+ * Two Days-to-Exit modes (fixed days / % of expiration) and a 15-button
+ * scenario multi-selector. Panel opens by default so visitors see the controls
+ * without an extra click. State is owned by this module; the orchestrator
+ * subscribes via onChange and re-renders the table.
  */
 
 import { ALL_SCENARIOS, DEFAULT_SCENARIOS, formatScenarioLabel } from './lib/elasticityCalculations.js';
@@ -34,12 +33,12 @@ export function attachHeatmapSettingsPanel({
   let contractCount = initialContractCount || 0;
 
   let state = {
-    mode: 'per-contract',
+    mode: 'percent',
     days: null,
-    percent: null,
+    percent: DEFAULT_PERCENT,
     scenarios: new Set(DEFAULT_SCENARIOS),
   };
-  let isExpanded = false;
+  let isExpanded = true;
 
   containerEl.innerHTML = '';
   containerEl.classList.add('ol-settings-panel');
@@ -48,13 +47,13 @@ export function attachHeatmapSettingsPanel({
 
   const header = document.createElement('button');
   header.type = 'button';
-  header.className = 'ol-settings-header';
-  header.setAttribute('aria-expanded', 'false');
+  header.className = 'ol-settings-header ol-settings-header-open';
+  header.setAttribute('aria-expanded', 'true');
   containerEl.appendChild(header);
 
   const body = document.createElement('div');
   body.className = 'ol-settings-body';
-  body.hidden = true;
+  body.hidden = false;
   containerEl.appendChild(body);
 
   // -- Days to Exit row --
@@ -75,10 +74,9 @@ export function attachHeatmapSettingsPanel({
   modeToggle.className = 'ol-mode-toggle';
   daysHeader.appendChild(modeToggle);
 
-  const modePerContractBtn = makeModeButton('Per Contract', () => switchMode('per-contract'));
   const modeFixedBtn = makeModeButton('Fixed Days', () => switchMode('fixed'));
   const modePercentBtn = makeModeButton('% of Exp', () => switchMode('percent'));
-  modeToggle.append(modePerContractBtn, modeFixedBtn, modePercentBtn);
+  modeToggle.append(modeFixedBtn, modePercentBtn);
 
   const dateLabel = document.createElement('span');
   dateLabel.className = 'ol-settings-date';
@@ -149,7 +147,6 @@ export function attachHeatmapSettingsPanel({
     if (state.mode === 'percent') {
       state = { ...state, percent: v / 100 };
     } else {
-      // Fixed mode (or transitioning into it from per-contract via slider drag).
       state = { ...state, mode: 'fixed', days: v, percent: null };
     }
     renderAll();
@@ -186,9 +183,9 @@ export function attachHeatmapSettingsPanel({
 
   function reset() {
     state = {
-      mode: 'per-contract',
+      mode: 'percent',
       days: null,
-      percent: null,
+      percent: DEFAULT_PERCENT,
       scenarios: new Set(DEFAULT_SCENARIOS),
     };
     renderAll();
@@ -196,9 +193,7 @@ export function attachHeatmapSettingsPanel({
   }
 
   function switchMode(nextMode) {
-    if (nextMode === 'per-contract') {
-      state = { ...state, mode: 'per-contract', days: null, percent: null };
-    } else if (nextMode === 'fixed') {
+    if (nextMode === 'fixed') {
       const days = state.days || DEFAULT_FIXED_DAYS;
       state = { ...state, mode: 'fixed', days: Math.min(days, maxDays), percent: null };
     } else if (nextMode === 'percent') {
@@ -238,9 +233,7 @@ export function attachHeatmapSettingsPanel({
     const modeLabel =
       state.mode === 'percent'
         ? `${Math.round((state.percent || DEFAULT_PERCENT) * 100)}% of exp`
-        : state.mode === 'fixed'
-        ? `${state.days} days`
-        : 'Per-contract days';
+        : `${state.days} days`;
     header.innerHTML = '';
     const title = document.createElement('span');
     title.className = 'ol-settings-title';
@@ -258,29 +251,12 @@ export function attachHeatmapSettingsPanel({
   }
 
   function renderModeButtons() {
-    setSelected(modePerContractBtn, state.mode === 'per-contract');
     setSelected(modeFixedBtn, state.mode === 'fixed');
     setSelected(modePercentBtn, state.mode === 'percent');
   }
 
   function renderSlider() {
-    const isPercent = state.mode === 'percent';
-    const isPerContract = state.mode === 'per-contract';
-
-    if (isPerContract) {
-      // Slider acts as a "preview/seed" for fixed mode — moving it switches
-      // to fixed mode (handled in the input handler). Show a neutral position.
-      slider.min = '1';
-      slider.max = String(maxDays);
-      slider.step = '1';
-      slider.value = String(Math.min(DEFAULT_FIXED_DAYS, maxDays));
-      sliderMarks.innerHTML = '';
-      addMark(`1 d.`);
-      addMark(`${Math.floor(maxDays / 2)} d.`);
-      addMark(formatMaxDateLabel());
-      dateLabel.textContent = '';
-      dateLabel.hidden = true;
-    } else if (isPercent) {
+    if (state.mode === 'percent') {
       slider.min = '5';
       slider.max = '100';
       slider.step = '1';
@@ -325,7 +301,8 @@ export function attachHeatmapSettingsPanel({
   }
 
   function hasChanges() {
-    if (state.mode !== 'per-contract') return true;
+    if (state.mode !== 'percent') return true;
+    if (Math.abs((state.percent ?? 0) - DEFAULT_PERCENT) > 0.0001) return true;
     if (state.scenarios.size !== DEFAULT_SCENARIOS.length) return true;
     for (const s of DEFAULT_SCENARIOS) {
       if (!state.scenarios.has(s)) return true;
