@@ -40,9 +40,9 @@ function init() {
   let rawRows = [];
   let filterState = { tickers: [], strikes: [], expirations: [] };
   let settingsState = {
-    mode: 'per-contract',
+    mode: 'percent',
     days: null,
-    percent: null,
+    percent: 0.30,
     scenarios: new Set(DEFAULT_SCENARIOS),
   };
 

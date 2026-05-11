@@ -2,8 +2,10 @@
  * Heatmap table renderer.
  *
  * Builds a single <table> from a list of screener-style rows. The first
- * 6 columns are sticky on horizontal scroll (mirrors the in-app screener):
- *   Ticker · Position · Type · Strike · Expiration · Current Prem
+ * 5 columns are sticky on horizontal scroll (mirrors the in-app screener):
+ *   Ticker · Position · Strike · Expiration · Current Prem
+ *
+ * "Position" is a compact combo of Position Type + Option Type (e.g. "Buy Call").
  *
  * Then 4 non-sticky context columns:
  *   Strike Position · Underlying · IV · Days to Exit
@@ -23,12 +25,11 @@ import {
 } from './lib/elasticityCalculations.js';
 
 const STICKY_COLS = [
-  { label: 'Ticker',       key: 'Ticker',          stickyIndex: 1 },
-  { label: 'Position',     key: 'Position Type',   stickyIndex: 2, format: capitalize },
-  { label: 'Type',         key: 'Option Type',     stickyIndex: 3, format: capitalize },
-  { label: 'Strike',       key: 'Strike',          stickyIndex: 4, format: formatStrike },
-  { label: 'Expiration',   key: 'Expiration',      stickyIndex: 5 },
-  { label: 'Current Prem', key: 'Current Premium', stickyIndex: 6, format: formatCurrency },
+  { label: 'Ticker',       stickyIndex: 1, get: (row) => row['Ticker'] ?? '--' },
+  { label: 'Position',     stickyIndex: 2, get: (row) => `${capitalize(row['Position Type'])} ${capitalize(row['Option Type'])}`.trim() || '--' },
+  { label: 'Strike',       stickyIndex: 3, get: (row) => formatStrike(row['Strike']) },
+  { label: 'Expiration',   stickyIndex: 4, get: (row) => row['Expiration'] ?? '--' },
+  { label: 'Current Prem', stickyIndex: 5, get: (row) => formatCurrency(row['Current Premium']) },
 ];
 
 const CONTEXT_COLS = [
@@ -137,8 +138,7 @@ export function renderHeatmapTable(container, rows, scenarios = DEFAULT_SCENARIO
 
     STICKY_COLS.forEach((col) => {
       const td = document.createElement('td');
-      const raw = row[col.key];
-      td.textContent = col.format ? col.format(raw) : String(raw ?? '--');
+      td.textContent = col.get(row);
       td.className = `ol-td ol-td-sticky ol-td-sticky-${col.stickyIndex}`;
       tr.appendChild(td);
     });
