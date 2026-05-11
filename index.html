@@ -47,6 +47,7 @@
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/sections.css">
+  <link rel="stylesheet" href="widget/styles.css">
 
   <!-- Schema.org Structured Data - SoftwareApplication -->
   <script type="application/ld+json">
@@ -317,6 +318,69 @@
         </div>
       </div>
     </section>
+
+    <!-- ================================================================
+         SECTION 3.5: Live Demo - Elasticity Heatmap
+         Backed by api.optionsleveling.com/api/public/demo-elasticity/
+         (no auth, hardcoded MSFT/AAPL tickers — see widget/elasticity-widget.js)
+         ================================================================ -->
+    <section id="live-demo" aria-labelledby="live-demo-heading">
+      <div class="container">
+        <header class="section-header">
+          <span class="badge">Try It Live</span>
+          <h2 id="live-demo-heading" class="section-title">See the Heatmap in Action</h2>
+          <p class="section-subtitle">
+            Live options data for MSFT and AAPL across the next 2&ndash;3 monthly expirations.
+            Each row is a contract. Each column is a hypothetical underlying move.
+            Each cell shows the projected premium gain under Black-Scholes.
+          </p>
+        </header>
+
+        <div id="elasticity-widget-root" class="ol-demo-shell">
+          <div class="ol-demo-toolbar">
+            <span data-attribution class="ol-demo-attribution">Loading…</span>
+            <button data-refresh-button type="button" class="ol-demo-refresh-btn">
+              Refresh live
+            </button>
+          </div>
+
+          <!-- Filter dropdowns (rendered by widget/filter-controls.js) -->
+          <div data-filter-strip></div>
+
+          <!-- Skeleton renders from server HTML — eliminates CLS when the
+               widget hydrates with real data. -->
+          <div data-table-container>
+            <div class="ol-demo-skeleton-wrapper">
+              <table class="ol-demo-skeleton" aria-hidden="true">
+                <thead>
+                  <tr>
+                    <th>Ticker</th><th>Position</th><th>Type</th><th>Strike</th>
+                    <th>Expiration</th><th>Current Prem</th>
+                    <th>Strike<br>Position</th><th>Underlying</th><th>IV</th><th>Days to<br>Exit</th>
+                    <th>-20%</th><th>-10%</th><th>0%</th><th>+10%</th><th>+20%</th><th>+50%</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td colspan="16"><span class="ol-demo-skeleton-bar"></span></td></tr>
+                  <tr><td colspan="16"><span class="ol-demo-skeleton-bar"></span></td></tr>
+                  <tr><td colspan="16"><span class="ol-demo-skeleton-bar"></span></td></tr>
+                  <tr><td colspan="16"><span class="ol-demo-skeleton-bar"></span></td></tr>
+                  <tr><td colspan="16"><span class="ol-demo-skeleton-bar"></span></td></tr>
+                  <tr><td colspan="16"><span class="ol-demo-skeleton-bar"></span></td></tr>
+                  <tr><td colspan="16"><span class="ol-demo-skeleton-bar"></span></td></tr>
+                  <tr><td colspan="16"><span class="ol-demo-skeleton-bar"></span></td></tr>
+                  <tr><td colspan="16"><span class="ol-demo-skeleton-bar"></span></td></tr>
+                  <tr><td colspan="16"><span class="ol-demo-skeleton-bar"></span></td></tr>
+                  <tr><td colspan="16"><span class="ol-demo-skeleton-bar"></span></td></tr>
+                  <tr><td colspan="16"><span class="ol-demo-skeleton-bar"></span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <script type="module" src="widget/elasticity-widget.js" defer></script>
 
     <!-- ================================================================
          SECTION 4: Feature - Watchlist
