@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- OptionsLeveling — navbar lockup (dark)
+     Uses the simplified 4×4 square mark (matches favicon) instead of the wide OL.
+     Natural size: 250x48. Scale via CSS height: 32-40px recommended. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="250" height="48" viewBox="0 0 250 48" fill="none">
+  <!-- 4×4 square mark: cell pitch 9, radius 4. Total 30×30. y-offset = (48-30)/2 = 9 -->
+  <g transform="translate(2, 9)">
+    <!-- Row 0 -->
+    <circle cx="4" cy="4" r="4" fill="#7F1D1D"/>
+    <circle cx="13" cy="4" r="4" fill="#DC2626"/>
+    <circle cx="22" cy="4" r="4" fill="#6EE7B7"/>
+    <circle cx="31" cy="4" r="4" fill="#10B981"/>
+    <!-- Row 1 -->
+    <circle cx="4" cy="13" r="4" fill="#B91C1C"/>
+    <circle cx="13" cy="13" r="4" fill="#FCA5A5"/>
+    <circle cx="22" cy="13" r="4" fill="#10B981"/>
+    <circle cx="31" cy="13" r="4" fill="#059669"/>
+    <!-- Row 2 -->
+    <circle cx="4" cy="22" r="4" fill="#DC2626"/>
+    <circle cx="13" cy="22" r="4" fill="#FCA5A5"/>
+    <circle cx="22" cy="22" r="4" fill="#10B981"/>
+    <circle cx="31" cy="22" r="4" fill="#047857"/>
+    <!-- Row 3 -->
+    <circle cx="4" cy="31" r="4" fill="#FCA5A5"/>
+    <circle cx="13" cy="31" r="4" fill="#6EE7B7"/>
+    <circle cx="22" cy="31" r="4" fill="#059669"/>
+    <circle cx="31" cy="31" r="4" fill="#064E3B"/>
+  </g>
+
+  <!-- Wordmark: identical to before -->
+  <text x="50" y="30"
+        font-family="Inter, Helvetica Neue, Arial, sans-serif"
+        font-weight="600"
+        font-size="20"
+        letter-spacing="-0.4"
+        fill="#FFFFFF">Options<tspan fill="#10B981">Leveling</tspan></text>
+</svg>
